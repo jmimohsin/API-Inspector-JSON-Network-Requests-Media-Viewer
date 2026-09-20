@@ -1,7 +1,7 @@
 # API Inspector
 
 <p align="center">
-  <img src="assets/icon.png" alt="API Inspector Logo" width="128" height="128">
+  <img src="assets/icon.png" alt="API Inspector" width="128" height="128">
 </p>
 
 <p align="center">
@@ -9,122 +9,174 @@
 </p>
 
 <p align="center">
-  A lightweight browser extension by <a href="https://coders-hub.com">Coders Hub</a> for developers, testers, and API enthusiasts.
+  A lightweight browser extension by <a href="https://coders-hub.com">Coders Hub</a> for developers, testers, and anyone who needs to inspect network requests directly from the browser.
 </p>
 
 <p align="center">
-  <a href="https://github.com/jmimohsin/api-inspector/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/jmimohsin/api-inspector" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/MV3-Chrome%20Extension-blue" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/Open%20Source-%E2%9D%A4-blue" alt="Open Source">
-  <img src="https://img.shields.io/badge/Made%20by-Coders%20Hub-0A84FF" alt="Coders Hub">
+  <a href="https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh">Chrome</a> ·
+  <a href="https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl">Microsoft Edge</a> ·
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/">Firefox</a> ·
+  <a href="https://github.com/jmimohsin/api-inspector">GitHub</a> ·
+  <a href="https://coders-hub.com/extensions/api-inspector">Coders Hub</a>
 </p>
 
 ---
 
-## ✨ What is API Inspector?
+## What is API Inspector?
 
-API Inspector is an open-source browser extension that watches the current webpage and lists every network request it makes.
+**API Inspector** watches the webpage you are using and lists the API calls and media resources it loads.
 
-Instead of digging through DevTools, you can instantly inspect API responses, replay requests with custom headers, copy requests as cURL, export HAR files, and even open detected media resources in dedicated Coders Hub tools.
+Instead of opening DevTools and searching through network requests manually, you can inspect requests, view responses in the appropriate format, replay requests with your own headers or body, copy requests as cURL, export the complete capture as a HAR file, and open detected media resources in Coders Hub tools.
 
-**No account. No API key. Just inspect.**
+No account or API key is required.
 
----
+## Features
 
-## 🚀 Features
+### Inspect Network Requests
 
-* 🌐 Capture **Fetch**, **XHR**, and **WebSocket** requests.
-* 📦 View responses in **JSON**, **XML**, **HTML**, **CSV**, or plain text.
-* 🔎 Filter requests by **JSON**, **Documents**, **Media**, or **Other**.
-* 🔄 Replay HTTP requests with custom headers and request body.
-* 💻 Copy requests as **cURL** or copy the original URL.
-* 🎬 Detect and open images, videos, audio files, and streaming URLs.
-* 📁 Export captured requests as a **HAR** file.
-* ⚡ Works directly in the browser with no setup after installation.
+See the API and network requests made by a webpage, including:
 
----
+- **Fetch**
+- **XHR**
+- **WebSocket**
 
-## 📸 Screenshots
+Each request can be inspected with its HTTP method and status code.
 
-### API Request Inspector
+### Filter Captured Requests
 
-> Add your Chrome Web Store screenshot here.
+Filter the captured traffic to focus on the type of resource you need:
 
-![API Inspector Screenshot](assets/screenshot-main.png)
+- JSON
+- Documents
+- Media
+- Other
+
+Document responses can include formats such as XML, HTML, and CSV.
+
+### View Responses
+
+Open supported responses in the appropriate Coders Hub tool:
+
+- **JSON Viewer** — view JSON responses as an expandable tree.
+- **XML Formatter & Validator** — format and validate XML, RSS, and Atom responses.
+- **HTML Viewer** — preview HTML with separate HTML, CSS, and JavaScript tabs.
+- **CSV Viewer & Editor** — view CSV data as a sortable and filterable table.
 
 ### Replay Requests
 
-![Replay Request](assets/screenshot-replay.png)
+Send a captured request to the **HTTP Request Builder** and replay it with your own:
 
-### JSON Viewer Integration
+- Headers
+- Request body
 
-![JSON Viewer](assets/screenshot-json.png)
+This makes it easier to test how an endpoint behaves with modified request data.
 
----
+### Copy as cURL
 
-## 🛠 Built-in Integrations
+Copy any captured request as a cURL command, or copy its plain URL.
 
-API Inspector works seamlessly with free tools from **Coders Hub**.
+### Inspect Media Resources
 
-| Tool                 | Description                                                |
-| -------------------- | ---------------------------------------------------------- |
-| JSON Viewer          | View JSON responses as an expandable tree.                 |
-| HTTP Request Builder | Replay captured requests with custom headers and body.     |
-| Online Media Player  | Play video, audio, and streaming URLs.                     |
-| cURL Parser          | Convert copied cURL commands into readable code.           |
-| XML Formatter        | Format and validate XML, RSS, and Atom responses.          |
-| HTML Viewer          | Preview HTML with separate HTML, CSS, and JavaScript tabs. |
-| CSV Viewer           | View CSV files as sortable and filterable tables.          |
+API Inspector can identify media resources loaded by a webpage.
 
----
+- Images can be opened directly in the browser.
+- Video, audio, and streaming URLs can be opened in the **Coders Hub Online Media Player**.
+- Other resources can be opened in the browser or sent to the **HTTP Request Builder**.
 
-## 📦 Installation
+### Export HAR
 
-### Chrome / Brave / Edge / Arc / Opera
+Export the complete captured network activity as a `.har` file for later inspection or analysis.
 
-1. Download or clone this repository.
+## Coders Hub Integrations
 
-```bash
-git clone https://github.com/jmimohsin/api-inspector.git
-```
+API Inspector connects captured resources with relevant Coders Hub tools.
 
-2. Open:
+| Tool | Purpose |
+| --- | --- |
+| [JSON Viewer](https://coders-hub.com/tools/json/json-viewer) | Open JSON API responses as an expandable tree. |
+| [HTTP Request Builder](https://coders-hub.com/tools/api/http-request-builder) | Replay requests with custom headers and request body. |
+| [Online Media Player](https://coders-hub.com/tools/video/online-video-player) | Play detected video, audio, and streaming URLs. |
+| [cURL Parser](https://coders-hub.com/tools/api/curl-parser) | Convert copied cURL commands into readable code. |
+| [XML Formatter & Validator](https://coders-hub.com/tools/xml/xml-formatter) | Format and validate XML, RSS, and Atom responses. |
+| [HTML Viewer](https://coders-hub.com/tools/html/html-viewer) | Preview HTML with separate HTML, CSS, and JavaScript tabs. |
+| [CSV Viewer & Editor](https://coders-hub.com/tools/csv/csv-viewer) | View CSV files as sortable and filterable tables. |
 
-```
-chrome://extensions
-```
+## How to Use
 
-3. Enable **Developer Mode**.
+1. Install API Inspector.
+2. Open any website.
+3. Use the website normally so that its requests are loaded.
+4. Click the **API Inspector** extension icon.
+5. Browse the captured requests.
+6. Filter the list if needed.
+7. Open a response in the appropriate Coders Hub tool, replay a request, copy it as cURL, or export the capture as HAR.
 
-4. Click **Load unpacked**.
+## Installation
 
-5. Select the project folder.
+### Chrome
 
-6. Open any website and click the **API Inspector** extension icon.
+[Install API Inspector from the Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh)
+
+### Microsoft Edge
+
+[Install API Inspector from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl)
 
 ### Firefox
 
-Firefox support is available through the Firefox-specific manifest.
+[Install API Inspector from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/)
 
-1. Open:
+### From Source
 
+The source code is available on GitHub:
+
+[API Inspector on GitHub](https://github.com/jmimohsin/api-inspector)
+
+To load the extension locally in a Chromium-based browser:
+
+1. Download or clone the repository.
+2. Open:
+
+```text
+chrome://extensions
 ```
-about:debugging
-```
 
-2. Click **This Firefox**.
+3. Enable **Developer mode**.
+4. Click **Load unpacked**.
+5. Select the extension directory.
+6. Open a website and click the API Inspector icon.
 
-3. Choose **Load Temporary Add-on**.
+The extension does not require a build step or bundler for local development.
 
-4. Select the Firefox build.
+## Browser Support
 
----
+API Inspector is available for the following browsers:
 
-## 🧑‍💻 Development
+| Browser | Availability |
+| --- | --- |
+| Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh) |
+| Microsoft Edge | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl) |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/) |
+| Brave | Supported from source |
+| Opera | Supported from source |
+| Arc | Supported from source |
 
-The extension is built with standard HTML, CSS, and JavaScript using **Manifest V3**.
+For the latest installation options, see the [API Inspector page on Coders Hub](https://coders-hub.com/extensions/api-inspector).
+
+## Privacy
+
+Captured requests stay in the extension's memory for the current tab.
+
+- Captured requests are cleared when the page reloads.
+- Captured requests are cleared when the tab closes.
+- Request headers, cookies, and tokens are not stored.
+- Captured request data is not sent to a server.
+- A link only leaves your browser when you explicitly choose to open it in a Coders Hub tool.
+
+API Inspector is intended to help you inspect the traffic generated by the pages you are using without maintaining a server-side collection of captured requests.
+
+## Development
+
+The extension uses standard HTML, CSS, and JavaScript.
 
 ### Project Structure
 
@@ -141,113 +193,24 @@ api-inspector/
 └── README.md
 ```
 
-### Run Locally
+The project structure may change as development continues.
 
-Simply load the extension as unpacked.
+## Support the Project
 
-No build tools or bundlers are required.
+If API Inspector is useful to you:
 
----
+- ⭐ Star the repository
+- 🍴 Fork the project
+- 🐛 Report bugs
+- 💡 Suggest improvements
+- 🤝 Contribute code
 
-## 🔒 Privacy First
+You can also support Coders Hub:
 
-API Inspector is designed with privacy in mind.
-
-* ✅ Requests stay in extension memory for the current tab.
-* ✅ Captured data is cleared when the page reloads or closes.
-* ✅ Request headers, cookies, and tokens are **never stored**.
-* ✅ Nothing is sent to Coders Hub unless **you explicitly open a tool**.
-
-We believe debugging tools should not collect your browsing data.
-
----
-
-## 🌍 Browser Support
-
-| Browser | Status      |
-| ------- | ----------- |
-| Chrome  | ✅ Supported |
-| Edge    | ✅ Supported |
-| Brave   | ✅ Supported |
-| Opera   | ✅ Supported |
-| Arc     | ✅ Supported |
-| Firefox | ✅ Supported |
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-### Ways to contribute
-
-* Report bugs.
-* Suggest new features.
-* Improve UI/UX.
-* Add browser compatibility improvements.
-* Improve documentation.
-* Submit pull requests.
-
-### Development Workflow
-
-1. Fork the repository.
-2. Create a feature branch.
-
-```bash
-git checkout -b feature/my-feature
-```
-
-3. Commit your changes.
-
-```bash
-git commit -m "Add awesome feature"
-```
-
-4. Push to GitHub.
-
-```bash
-git push origin feature/my-feature
-```
-
-5. Open a Pull Request.
-
----
-
-## 🐛 Found a Bug?
-
-Please open a GitHub Issue with:
-
-* Browser name and version.
-* Extension version.
-* Steps to reproduce.
-* Expected behavior.
-* Screenshots (if possible).
-
----
-
-## ⭐ Support the Project
-
-If API Inspector helps your development workflow:
-
-* ⭐ Star this repository.
-* 🍴 Fork it.
-* 💬 Share it with other developers.
-* ❤️ Sponsor the project to support future development.
-
-You can support my open-source work here:
-
-**https://coders-hub.com/support**
-
----
-
-## 📜 License
-
-This project is licensed under the **MIT License**.
-
-See the [LICENSE](LICENSE) file for details.
+[Support Coders Hub](https://coders-hub.com/support)
 
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/jmimohsin">Mohsin</a> • <a href="https://coders-hub.com">Coders Hub</a>
+  Built with ❤️ by <a href="https://coders-hub.com">Coders Hub</a>
 </p>
