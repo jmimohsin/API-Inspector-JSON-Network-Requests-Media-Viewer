@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "API Inspector — Network & Media Viewer",
-  "version": "1.2.0",
-  "description": "See every API request a website makes. View JSON/XML/CSV/HTML responses, copy as cURL, replay HTTP requests and save as a HAR File.",
+  "name": "API Inspector — Network, JSON & Developer Bridge",
+  "version": "1.5.0",
+  "description": "Inspect network API requests, view JSON & media, copy as cURL, and bridge local requests for Coders Hub dev tools.",
   "permissions": [
     "webRequest",
     "storage",
@@ -19,20 +19,21 @@
     }
   },
   "background": {
-    "scripts": [
-      "background.js"
-    ]
+    "service_worker": "background.js"
   },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "api-inspector@coders-hub.com",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
+  "content_scripts": [
+    {
+      "matches": [
+        "https://coders-hub.com/*",
+        "https://www.coders-hub.com/*"
+      ],
+      "js": [
+        "bridge-content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
     }
-  },
+  ],
   "icons": {
     "48": "icon.png",
     "128": "icon.png"

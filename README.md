@@ -1,253 +1,30 @@
-# API Inspector
+# API Inspector HTTP bridge (1.5)
 
-<p align="center">
-  <img src="assets/icon.png" alt="API Inspector Logo" width="128" height="128">
-</p>
+This update keeps the inspector and adds an opt-in request transport for Coders Hub's HTTP Request Builder. It does not use the website relay.
 
-<p align="center">
-  <strong>Inspect, replay, and debug every API request a website makes.</strong>
-</p>
+## Install / release
 
-<p align="center">
-  A lightweight browser extension by <a href="https://coders-hub.com">Coders Hub</a> for developers, testers, and API enthusiasts.
-</p>
+- Chromium: load this directory unpacked with Developer mode enabled. Disable the older installed inspector while testing.
+- Firefox: use the separately packaged Firefox manifest (background scripts rather than a service worker), then temporarily load manifest.json from about:debugging. Permanent installation requires signing.
+- Store releases are not submitted automatically. Publish version 1.5 to each existing extension listing after browser-specific QA.
+- Rebuild both downloadable archives with `python3 scripts/package-api-inspector.py` after source changes.
 
-<p align="center">
-  <a href="https://github.com/jmimohsin/api-inspector/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/jmimohsin/api-inspector" alt="License">
-  </a>
-  <img src="https://img.shields.io/badge/MV3-Chrome%20Extension-blue" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/Open%20Source-%E2%9D%A4-blue" alt="Open Source">
-  <img src="https://img.shields.io/badge/Made%20by-Coders%20Hub-0A84FF" alt="Coders Hub">
-</p>
+## Connect
 
----
+Open the extension popup and enable **HTTP bridge for coders-hub.com**. Visit the published site's HTTP Request Builder, refresh the extension connection, and select **API Inspector extension** before sending. The opt-in can be revoked in the popup. Preview domains and localhost pages are intentionally not trusted.
 
-## ✨ What is API Inspector?
+## Safety and limits
 
-API Inspector is an open-source browser extension that watches the current webpage and lists every network request it makes.
+- Messages are accepted only from top-level https://coders-hub.com and https://www.coders-hub.com pages. No wildcard trust or external runtime listener.
+- Only HTTP(S) destinations without embedded username/password are accepted. Local HTTP endpoints are allowed, subject to browser/OS permissions.
+- Custom Authorization headers are allowed; browser-managed headers including Cookie, Host and Origin are rejected. Cookies are never automatically attached.
+- API request redirects are rejected; explicitly requested read-only GET/HEAD checks may follow redirects.
+- One active request per tab (the website queues jobs), 25-second timeout, 5 MiB text body/response cap, 50 MiB binary response cap, at most 100 headers.
+- No automatic retry or relay fallback, including after a timeout: a server may have accepted a write even if its response was lost.
+- Text API responses and base64-encoded GET/HEAD binary downloads are supported. This is not a raw-socket client: it does not guarantee every header is visible, bypass TLS validation, stream SSE/WebSockets, or support binary/multipart uploads.
+- Opt-in grants the trusted site's page scripts access to this capability, including localhost services. Keep that site and extension trusted. No browser can protect this channel from compromised scripts on the allowed origin.
+## Website checks and downloads (1.5)
 
-Instead of digging through DevTools, you can instantly inspect API responses, replay requests with custom headers, copy requests as cURL, export HAR files, and even open detected media resources in dedicated Coders Hub tools.
+Redirect Chain Analyzer, Bulk URL Status Checker, Web Performance Analyzer, Broken Link Checker and Sitemap Validator run their URL checks through this bridge instead of a server relay. For these read-only GET/HEAD checks the page asks the bridge to follow redirects; each hop is read from the extension's own `webRequest.onBeforeRedirect` events. All other bridge requests keep `redirect: "error"`.
 
-**No account. No API key. Just inspect.**
-
----
-
-## 🚀 Features
-
-* 🌐 Capture **Fetch**, **XHR**, and **WebSocket** requests.
-* 📦 View responses in **JSON**, **XML**, **HTML**, **CSV**, or plain text.
-* 🔎 Filter requests by **JSON**, **Documents**, **Media**, or **Other**.
-* 🔄 Replay HTTP requests with custom headers and request body.
-* 💻 Copy requests as **cURL** or copy the original URL.
-* 🎬 Detect and open images, videos, audio files, and streaming URLs.
-* 📁 Export captured requests as a **HAR** file.
-* ⚡ Works directly in the browser with no setup after installation.
-
----
-
-## 📸 Screenshots
-
-### API Request Inspector
-
-> Add your Chrome Web Store screenshot here.
-
-![API Inspector Screenshot](assets/screenshot-main.png)
-
-### Replay Requests
-
-![Replay Request](assets/screenshot-replay.png)
-
-### JSON Viewer Integration
-
-![JSON Viewer](assets/screenshot-json.png)
-
----
-
-## 🛠 Built-in Integrations
-
-API Inspector works seamlessly with free tools from **Coders Hub**.
-
-| Tool                 | Description                                                |
-| -------------------- | ---------------------------------------------------------- |
-| JSON Viewer          | View JSON responses as an expandable tree.                 |
-| HTTP Request Builder | Replay captured requests with custom headers and body.     |
-| Online Media Player  | Play video, audio, and streaming URLs.                     |
-| cURL Parser          | Convert copied cURL commands into readable code.           |
-| XML Formatter        | Format and validate XML, RSS, and Atom responses.          |
-| HTML Viewer          | Preview HTML with separate HTML, CSS, and JavaScript tabs. |
-| CSV Viewer           | View CSV files as sortable and filterable tables.          |
-
----
-
-## 📦 Installation
-
-### Chrome / Brave / Edge / Arc / Opera
-
-1. Download or clone this repository.
-
-```bash
-git clone https://github.com/jmimohsin/api-inspector.git
-```
-
-2. Open:
-
-```
-chrome://extensions
-```
-
-3. Enable **Developer Mode**.
-
-4. Click **Load unpacked**.
-
-5. Select the project folder.
-
-6. Open any website and click the **API Inspector** extension icon.
-
-### Firefox
-
-Firefox support is available through the Firefox-specific manifest.
-
-1. Open:
-
-```
-about:debugging
-```
-
-2. Click **This Firefox**.
-
-3. Choose **Load Temporary Add-on**.
-
-4. Select the Firefox build.
-
----
-
-## 🧑‍💻 Development
-
-The extension is built with standard HTML, CSS, and JavaScript using **Manifest V3**.
-
-### Project Structure
-
-```text
-api-inspector/
-├── assets/
-├── popup.html
-├── popup.js
-├── popup.css
-├── background.js
-├── manifest.json
-├── firefox/
-│   └── manifest.json
-└── README.md
-```
-
-### Run Locally
-
-Simply load the extension as unpacked.
-
-No build tools or bundlers are required.
-
----
-
-## 🔒 Privacy First
-
-API Inspector is designed with privacy in mind.
-
-* ✅ Requests stay in extension memory for the current tab.
-* ✅ Captured data is cleared when the page reloads or closes.
-* ✅ Request headers, cookies, and tokens are **never stored**.
-* ✅ Nothing is sent to Coders Hub unless **you explicitly open a tool**.
-
-We believe debugging tools should not collect your browsing data.
-
----
-
-## 🌍 Browser Support
-
-| Browser | Status      |
-| ------- | ----------- |
-| Chrome  | ✅ Supported |
-| Edge    | ✅ Supported |
-| Brave   | ✅ Supported |
-| Opera   | ✅ Supported |
-| Arc     | ✅ Supported |
-| Firefox | ✅ Supported |
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-### Ways to contribute
-
-* Report bugs.
-* Suggest new features.
-* Improve UI/UX.
-* Add browser compatibility improvements.
-* Improve documentation.
-* Submit pull requests.
-
-### Development Workflow
-
-1. Fork the repository.
-2. Create a feature branch.
-
-```bash
-git checkout -b feature/my-feature
-```
-
-3. Commit your changes.
-
-```bash
-git commit -m "Add awesome feature"
-```
-
-4. Push to GitHub.
-
-```bash
-git push origin feature/my-feature
-```
-
-5. Open a Pull Request.
-
----
-
-## 🐛 Found a Bug?
-
-Please open a GitHub Issue with:
-
-* Browser name and version.
-* Extension version.
-* Steps to reproduce.
-* Expected behavior.
-* Screenshots (if possible).
-
----
-
-## ⭐ Support the Project
-
-If API Inspector helps your development workflow:
-
-* ⭐ Star this repository.
-* 🍴 Fork it.
-* 💬 Share it with other developers.
-* ❤️ Sponsor the project to support future development.
-
-You can support my open-source work here:
-
-**https://coders-hub.com/support**
-
----
-
-## 📜 License
-
-This project is licensed under the **MIT License**.
-
-See the [LICENSE](LICENSE) file for details.
-
----
-
-<p align="center">
-  Built with ❤️ by <a href="https://github.com/jmimohsin">Mohsin</a> • <a href="https://coders-hub.com">Coders Hub</a>
-</p>
+Page/sitemap loading, resource extraction, bulk file downloads and SSL Labs assessment requests also use this bridge. Read-only media, RDAP and URL-prefill helpers try a direct browser read first; only CORS/network failures use the opted-in bridge, never a server. HTTP errors do not trigger retries. SSL/TLS tests use the external public SSL Labs API; the extension does not inspect raw certificates itself. Large files over 50 MiB need a direct browser download, not the bridge.

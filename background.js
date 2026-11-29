@@ -1,3 +1,4 @@
+if (typeof importScripts === "function") importScripts("bridge-policy.js");
 const SITE = "https://coders-hub.com";
 const PAGES = {
   json: `${SITE}/tools/json/json-viewer`,
@@ -18,6 +19,95 @@ const MEDIA_RE = new RegExp(
 );
 
 const MAX_PER_TAB = 150;
+const bridgeActive = new Set();
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type !== "apiBridge") return false;
+  const policy = globalThis.CodersHubBridgePolicy;
+  if (!policy.trustedSender(sender)) {
+    sendResponse({ ok: false, error: "Bridge is restricted to Coders Hub's top-level page." });
+    return false;
+  }
+  void (async () => {
+    const settings = await chrome.storage.local.get("bridgeEnabled");
+    if (msg.action === "ping") return { ok: true, enabled: settings.bridgeEnabled === true, version: chrome.runtime.getManifest().version };
+    if (settings.bridgeEnabled !== true) throw new Error("Enable the HTTP bridge in the API Inspector popup first.");
+    if (msg.action !== "request") throw new Error("Unsupported bridge action.");
+    const tabId = sender.tab.id;
+    if (bridgeActive.has(tabId)) throw new Error("A bridge request is already running in this tab.");
+    const { url, init, follow, binary, maxResponseBytes } = policy.validateRequest(msg.request);
+    bridgeActive.add(tabId);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    // Redirect hops of this worker's own fetches (tabId -1), so redirect
+    // tracing works without any server relay.
+    const redirectEvents = [];
+    const ownOrigin = self.location.origin;
+    const onRedirect = (details) => {
+      const from = details.initiator || details.originUrl || "";
+      if (details.tabId === -1 && from.startsWith(ownOrigin)) redirectEvents.push(details);
+    };
+    if (follow && chrome.webRequest?.onBeforeRedirect) {
+      chrome.webRequest.onBeforeRedirect.addListener(onRedirect, { urls: ["<all_urls>"], tabId: -1 }, ["responseHeaders"]);
+    }
+    const started = Date.now();
+    try {
+      const response = await fetch(url, { ...init, signal: controller.signal });
+      const ttfbMs = Date.now() - started;
+      if (Number(response.headers.get("content-length") || 0) > maxResponseBytes) {
+        await response.body?.cancel();
+        throw new Error(`Response exceeds the ${binary ? 50 : 5} MiB limit.`);
+      }
+      const reader = response.body?.getReader();
+      const chunks = [];
+      let size = 0;
+      if (reader) {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > maxResponseBytes) { await reader.cancel(); throw new Error(`Response exceeds the ${binary ? 50 : 5} MiB limit.`); }
+          chunks.push(value);
+        }
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      const totalMs = Date.now() - started;
+      let body;
+      if (binary) {
+        // Small batches avoid exceeding JS argument limits on binary media.
+        const parts = [];
+        for (let i = 0; i < bytes.length; i += 32768) parts.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+        body = btoa(parts.join(""));
+      } else body = new TextDecoder().decode(bytes);
+      const base = { status: response.status, statusText: response.statusText,
+        headers: [...response.headers.entries()], body, size, ...(binary ? { bodyEncoding: "base64" } : {}) };
+      if (!follow) return { ok: true, response: base };
+      // Rebuild this request's chain from the captured hops.
+      const redirects = [];
+      let current = url;
+      let previous = started;
+      for (let i = 0; i < 20; i++) {
+        const hop = redirectEvents.find((event) => event.url === current && !redirects.includes(event));
+        if (!hop) break;
+        const header = (hop.responseHeaders || []).find((h) => h.name.toLowerCase() === "server");
+        redirects.push(hop);
+        hop.summary = { url: hop.url, status: hop.statusCode, statusText: (hop.statusLine || "").replace(/^HTTP\/\S+\s+\d+\s*/, ""),
+          location: hop.redirectUrl, ms: Math.max(0, Math.round(hop.timeStamp - previous)), ...(header?.value ? { server: header.value } : {}) };
+        previous = hop.timeStamp;
+        current = hop.redirectUrl;
+      }
+      return { ok: true, response: { ...base, finalUrl: response.url || url, redirected: response.redirected,
+        redirects: redirects.map((hop) => hop.summary), ttfbMs, totalMs } };
+    } finally {
+      clearTimeout(timer); bridgeActive.delete(tabId);
+      if (follow && chrome.webRequest?.onBeforeRedirect) chrome.webRequest.onBeforeRedirect.removeListener(onRedirect);
+    }
+  })().then(sendResponse, (error) => sendResponse({ ok: false,
+    error: error.name === "AbortError" ? "Request timed out after 25 seconds; it was not retried." : `${error.message} No automatic retry. Redirects, certificates, permissions or browser restrictions may block this request.` }));
+  return true;
+});
 
 // tabId -> [{id, url, method, type, kind, status, mime, time}]
 const calls = new Map();

@@ -1,4 +1,11 @@
 const listEl = document.getElementById("list");
+const bridgeToggle = document.getElementById("bridge-enabled");
+chrome.storage.local.get("bridgeEnabled").then((settings) => {
+  bridgeToggle.checked = settings.bridgeEnabled === true;
+});
+bridgeToggle.addEventListener("change", () => {
+  void chrome.storage.local.set({ bridgeEnabled: bridgeToggle.checked });
+});
 const emptyEl = document.getElementById("empty");
 let allCalls = [];
 let filter = "ALL";
