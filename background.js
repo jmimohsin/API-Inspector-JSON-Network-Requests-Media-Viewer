@@ -113,9 +113,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 const calls = new Map();
 let counter = 0;
 
-function badge(tabId, n) {
-  chrome.action.setBadgeText({ tabId, text: n ? String(Math.min(n, 999)) : "" });
-  chrome.action.setBadgeBackgroundColor({ tabId, color: "#e04a32" });
+async function badge(tabId, n) {
+  if (!Number.isInteger(tabId) || tabId < 0) return;
+  try {
+    await chrome.action.setBadgeText({ tabId, text: n ? String(Math.min(n, 999)) : "" });
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: "#e04a32" });
+  } catch (error) {
+    // A queued request/navigation event may outlive its browser tab.
+    if (/No tab with id|Invalid tab ID/i.test(error?.message || "")) calls.delete(tabId);
+    else console.warn("API Inspector could not update its toolbar count.", error);
+  }
 }
 
 /** Fine-grained content kind: decides which Coders Hub tool opens the link. */
@@ -181,7 +188,7 @@ function add(details) {
   });
 
   calls.set(tabId, list.slice(0, MAX_PER_TAB));
-  badge(tabId, calls.get(tabId).length);
+  void badge(tabId, calls.get(tabId).length);
 }
 
 chrome.webRequest.onBeforeRequest.addListener(add, { urls: ["<all_urls>"] });
@@ -209,7 +216,7 @@ chrome.webRequest.onCompleted.addListener(
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status === "loading" && info.url) {
     calls.delete(tabId);
-    badge(tabId, 0);
+    void badge(tabId, 0);
   }
 });
 
@@ -265,7 +272,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg.type === "clear") {
     calls.delete(msg.tabId);
-    badge(msg.tabId, 0);
+    void badge(msg.tabId, 0);
     sendResponse({ ok: true });
     return true;
   }
@@ -282,19 +289,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "open") {
     // Images, plain browser opens and explicit targets (replay) skip sniffing.
     if (msg.target === "image" || msg.target === "browser") {
-      chrome.tabs.create({ url: msg.url });
-      sendResponse({ ok: true });
+      void chrome.tabs.create({ url: msg.url }).then(
+        () => sendResponse({ ok: true }),
+        () => sendResponse({ ok: false, error: "Could not open a tab. Try again from the popup." }),
+      );
       return true;
     }
     void (async () => {
       const target = msg.exact ? msg.target : targetFor(await sniffKind(msg.url, "unknown"));
       if (target === "image" || target === "browser") {
-        chrome.tabs.create({ url: msg.url });
+        await chrome.tabs.create({ url: msg.url });
         return;
       }
       const base = PAGES[target] || PAGES.request;
       const extra = msg.method ? `&method=${encodeURIComponent(msg.method)}` : "";
-      chrome.tabs.create({ url: `${base}?url=${encodeURIComponent(msg.url)}${extra}` });
+      await chrome.tabs.create({ url: `${base}?url=${encodeURIComponent(msg.url)}${extra}` });
     })().then(
       () => sendResponse({ ok: true }),
       () => sendResponse({ ok: false }),
