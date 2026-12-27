@@ -1,30 +1,261 @@
-# API Inspector HTTP bridge (1.5)
+# API Inspector
 
-This update keeps the inspector and adds an opt-in request transport for Coders Hub's HTTP Request Builder. It does not use the website relay.
+<p align="center">
+  <img src="icon.png" alt="API Inspector" width="128" height="128">
+</p>
 
-## Install / release
+<p align="center">
+  <strong>Inspect API requests, replay HTTP calls, and explore media resources — right from your browser.</strong>
+</p>
 
-- Chromium: install or update from the Chrome Web Store or Microsoft Edge Add-ons listing. Developers can still load this source directory unpacked for testing; disable the installed copy while testing.
-- Firefox: install or update from the Firefox Add-ons listing at https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/. Developers can still load the source temporarily: build the Firefox manifest variant (background scripts rather than a service worker) and select manifest.json in about:debugging.
-- Version 1.5 is published to the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons listings.
-- No ZIP archive is hosted on coders-hub.com. Run `python3 scripts/package-api-inspector.py` only to build a local Firefox package under `build/` for about:debugging testing.
+<p align="center">
+  A free browser extension by <a href="https://coders-hub.com">Coders Hub</a> for developers, testers, and anyone who needs to understand the network activity of a website.
+</p>
 
-## Connect
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh">Chrome</a> ·
+  <a href="https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl">Microsoft Edge</a> ·
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/">Firefox</a> ·
+  <a href="https://github.com/jmimohsin/API-Inspector-JSON-Network-Requests-Media-Viewer">GitHub</a> ·
+  <a href="https://coders-hub.com/extensions/api-inspector">Official Website</a>
+</p>
 
-Open the extension popup and enable **HTTP bridge for coders-hub.com**. Visit the published site's HTTP Request Builder, refresh the extension connection, and select **API Inspector extension** before sending. The opt-in can be revoked in the popup. Preview domains and localhost pages are intentionally not trusted.
+---
 
-## Safety and limits
+## What is API Inspector?
 
-- Messages are accepted only from top-level https://coders-hub.com and https://www.coders-hub.com pages. No wildcard trust or external runtime listener.
-- Only HTTP(S) destinations without embedded username/password are accepted. Local HTTP endpoints are allowed, subject to browser/OS permissions.
-- Custom Authorization headers are allowed; browser-managed headers including Cookie, Host and Origin are rejected. Cookies are never automatically attached.
-- API request redirects are rejected; explicitly requested read-only GET/HEAD checks may follow redirects.
-- One active request per tab (the website queues jobs), 25-second timeout, 5 MiB text body/response cap, 50 MiB binary response cap, at most 100 headers.
-- No automatic retry or relay fallback, including after a timeout: a server may have accepted a write even if its response was lost.
-- Text API responses and base64-encoded GET/HEAD binary downloads are supported. This is not a raw-socket client: it does not guarantee every header is visible, bypass TLS validation, stream SSE/WebSockets, or support binary/multipart uploads.
-- Opt-in grants the trusted site's page scripts access to this capability, including localhost services. Keep that site and extension trusted. No browser can protect this channel from compromised scripts on the allowed origin.
-## Website checks and downloads (1.5)
+**API Inspector** watches the webpage you are using and lists the API calls and media resources it loads. Inspect Fetch, XHR, and WebSocket activity, review responses, replay requests with custom headers or a body, copy requests as cURL, and export captured traffic as a HAR file.
 
-Redirect Chain Analyzer, Bulk URL Status Checker, Web Performance Analyzer, Broken Link Checker and Sitemap Validator run their URL checks through this bridge instead of a server relay. For these read-only GET/HEAD checks the page asks the bridge to follow redirects; each hop is read from the extension's own `webRequest.onBeforeRedirect` events. All other bridge requests keep `redirect: "error"`.
+It also connects with free Coders Hub tools so you can open API responses, test requests, and view detected media without manually copying data between tools.
 
-Page/sitemap loading, resource extraction, bulk file downloads and SSL Labs assessment requests also use this bridge. Read-only media, RDAP and URL-prefill helpers try a direct browser read first; only CORS/network failures use the opted-in bridge, never a server. HTTP errors do not trigger retries. SSL/TLS tests use the external public SSL Labs API; the extension does not inspect raw certificates itself. Large files over 50 MiB need a direct browser download, not the bridge.
+- No account or API key required.
+- Available for Chrome, Microsoft Edge, and Firefox.
+- The optional HTTP bridge connects API Inspector with supported Coders Hub website tools.
+
+**Official page:** [coders-hub.com/extensions/api-inspector](https://coders-hub.com/extensions/api-inspector)
+
+## Features
+
+### Inspect Network Requests
+
+View network activity generated by the page, including:
+
+- **Fetch**
+- **XMLHttpRequest (XHR)**
+- **WebSocket**
+
+Inspect request details such as the HTTP method and status code.
+
+### Filter Captured Requests
+
+Filter captured traffic to focus on the resource type you need:
+
+- JSON
+- Documents
+- Media
+- Other
+
+Document responses can include XML, HTML, and CSV.
+
+### View API Responses
+
+Open supported responses in the relevant Coders Hub tool:
+
+- **JSON Viewer** — explore JSON responses as an expandable tree.
+- **XML Formatter & Validator** — format and validate XML, RSS, and Atom responses.
+- **HTML Viewer** — preview HTML with separate HTML, CSS, and JavaScript tabs.
+- **CSV Viewer & Editor** — view CSV data in a sortable and filterable table.
+
+### Replay HTTP Requests
+
+Send a captured request to the **HTTP Request Builder** and test it with your own:
+
+- Request headers
+- Request body
+
+This is useful for checking how an endpoint responds when request data is changed.
+
+### Copy as cURL
+
+Copy a captured request as a cURL command, or copy its plain URL for use in another tool.
+
+### Inspect Images, Video, Audio, and Streams
+
+Find media resources loaded by a webpage:
+
+- Images can be opened directly in the browser.
+- Video, audio, and streaming URLs can be opened in the **Coders Hub Online Media Player**.
+- Other resource links can be opened in the browser or sent to the HTTP Request Builder.
+
+### Export HAR
+
+Export the captured network activity as a `.har` file for later inspection, debugging, or analysis.
+
+## HTTP Bridge — Version 1.5
+
+Version **1.5** adds an optional HTTP bridge that connects the extension with supported Coders Hub website tools. It also adds binary-safe file downloads and website checks.
+
+The bridge is opt-in. Enable it from the API Inspector popup using **HTTP bridge for coders-hub.com**.
+
+### Enable the HTTP Bridge
+
+1. Install or load the updated API Inspector extension.
+2. Open the extension popup.
+3. Enable **HTTP bridge for coders-hub.com**.
+4. Open the [HTTP Request Builder](https://coders-hub.com/tools/api/http-request-builder) on the Coders Hub website.
+5. Refresh its connection and select **API Inspector extension**.
+
+The bridge is restricted to the main `coders-hub.com` domain. It does not support preview sites.
+
+### Bridge Capabilities and Limits
+
+The HTTP bridge is used by supported Coders Hub features, including:
+
+- HTTP Request Builder
+- Website checks
+- Resource extraction
+- Certificate checks
+- Bulk downloads
+
+Current limits and behavior:
+
+| Item | Limit or behavior |
+| --- | --- |
+| Text request/response size | Up to 5 MiB |
+| File download size | Up to 50 MiB per file |
+| Request timeout | 25 seconds |
+| Cookies | Excluded |
+| Redirects | Blocked |
+| Automatic retries | Not performed |
+| Site relay | Not used |
+
+Custom headers and text request bodies go directly to the endpoint you choose; they are not sent through a Coders Hub site relay. Browser-managed headers, TLS errors, site restrictions, protected URLs, and permission restrictions may still prevent a request from completing.
+
+**Certificate checks:** The certificate-check feature uses the public SSL Labs service. It does not perform raw certificate inspection locally on your device.
+
+> **Update note:** The official website may offer the updated extension package before the browser stores finish reviewing the new release. If a store listing still provides an earlier version, use the update instructions on the [official API Inspector page](https://coders-hub.com/extensions/api-inspector).
+
+## Coders Hub Integrations
+
+API Inspector works with these Coders Hub tools:
+
+| Tool | What it does |
+| --- | --- |
+| [JSON Viewer](https://coders-hub.com/tools/json/json-viewer) | Opens API responses as an expandable JSON tree. |
+| [HTTP Request Builder](https://coders-hub.com/tools/api/http-request-builder) | Replays captured requests with custom headers and a request body. |
+| [Online Media Player](https://coders-hub.com/tools/video/online-video-player) | Plays detected video, audio, and streaming links. |
+| [cURL Parser](https://coders-hub.com/tools/api/curl-parser) | Converts copied cURL commands into readable code. |
+| [XML Formatter & Validator](https://coders-hub.com/tools/xml/xml-formatter) | Formats and validates XML, RSS, and Atom responses. |
+| [HTML Viewer](https://coders-hub.com/tools/html/html-viewer) | Previews HTML with separate HTML, CSS, and JavaScript tabs. |
+| [CSV Viewer & Editor](https://coders-hub.com/tools/csv/csv-viewer) | Displays CSV data in a sortable, filterable table. |
+
+## How to Use
+
+1. Install API Inspector from your browser's extension store, or load it from source.
+2. Open the website you want to inspect.
+3. Use the website normally so its requests and resources load.
+4. Click the **API Inspector** extension icon.
+5. Browse the captured requests and filter by resource type.
+6. Open a response in the relevant Coders Hub tool, replay a request, copy it as cURL, or export the capture as HAR.
+7. To use the optional website bridge, enable it in the popup and connect from the HTTP Request Builder.
+
+## Installation
+
+### Chrome
+
+[Install API Inspector from the Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh)
+
+### Microsoft Edge
+
+[Install API Inspector from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl)
+
+### Firefox
+
+[Install API Inspector from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/)
+
+### Install from Source
+
+The source code is available on [GitHub](https://github.com/jmimohsin/API-Inspector-JSON-Network-Requests-Media-Viewer).
+
+To load the extension locally in a Chromium-based browser:
+
+1. Download or clone the repository.
+2. Open `chrome://extensions` in Chrome, Edge, Brave, Arc, or Opera.
+3. Enable **Developer mode**.
+4. Click **Load unpacked**.
+5. Select the unzipped extension folder.
+6. Open a website and click the API Inspector icon.
+
+For Firefox, use the compatible Firefox source/manifest with `about:debugging` to load the extension temporarily. Permanent Firefox installation requires a signed store release.
+
+The extension does not require a build step or bundler for local development.
+
+## Browser Support
+
+| Browser | Availability |
+| --- | --- |
+| Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh) |
+| Microsoft Edge | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl) |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/) |
+| Brave | Load from source |
+| Arc | Load from source |
+| Opera | Load from source |
+
+For the latest downloads, source packages, and update instructions, visit the [official API Inspector page](https://coders-hub.com/extensions/api-inspector).
+
+## Privacy
+
+Captured network requests stay in the extension's memory for the current tab:
+
+- Captured requests are cleared when the page reloads or the tab closes.
+- Request headers, cookies, and tokens are not stored by the extension's capture feature.
+- Captured request data is not sent to a server.
+- The HTTP bridge is optional and only works when you enable it.
+- When the bridge is enabled, custom headers and text bodies are sent directly to the endpoint you choose, not through a Coders Hub site relay.
+- Browser cookies are excluded, redirects are blocked, and requests are not automatically retried.
+- A resource link is opened in a Coders Hub tool only when you choose that action.
+
+The bridge has a 5 MiB limit for text requests/responses, a 50 MiB per-file download limit, and a 25-second timeout. Browser-managed headers, certificate errors, site restrictions, and permissions may affect results.
+
+API Inspector is designed to help you inspect browser network activity while keeping captured request data out of a server-side collection.
+
+## Development
+
+The extension uses standard HTML, CSS, and JavaScript.
+
+### Project Structure
+
+```text
+api-inspector/
+├── assets/
+├── popup.html
+├── popup.js
+├── popup.css
+├── background.js
+├── manifest.json
+├── firefox/
+│   └── manifest.json
+└── README.md
+```
+
+The project structure may change as development continues.
+
+## Support the Project
+
+If API Inspector is useful to you:
+
+- ⭐ Star the repository.
+- 🍴 Fork the project.
+- 🐛 Report bugs.
+- 💡 Suggest improvements.
+- 🤝 Contribute code.
+
+You can also [support Coders Hub](https://coders-hub.com/support).
+
+For questions or bug reports, contact **info@coders-hub.com**.
+
+---
+
+<p align="center">
+  Built with ❤️ by <a href="https://coders-hub.com">Coders Hub</a>
+</p>
