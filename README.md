@@ -1,38 +1,19 @@
 # API Inspector
 
-<p align="center">
-  <img src="icon.png" alt="API Inspector" width="128" height="128">
-</p>
+Find the request behind a number on a dashboard. Filter network activity by type, check status codes and take a request into your terminal or a Coders Hub tool.
 
-<p align="center">
-  <strong>Inspect API requests, replay HTTP calls, and explore media resources — right from your browser.</strong>
-</p>
+**Install** &nbsp; [Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/) · [Coders Hub guide](https://coders-hub.com/extensions/api-inspector)
 
-<p align="center">
-  A free browser extension by <a href="https://coders-hub.com">Coders Hub</a> for developers, testers, and anyone who needs to understand the network activity of a website.
-</p>
+![Two JSON requests for revenue and orders on a sample sales dashboard](assets/chrome-store/screenshot-1280x800.png)
 
-<p align="center">
-  <a href="https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh">Chrome</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl">Microsoft Edge</a> ·
-  <a href="https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/">Firefox</a> ·
-  <a href="https://github.com/jmimohsin/API-Inspector-JSON-Network-Requests-Media-Viewer">GitHub</a> ·
-  <a href="https://coders-hub.com/extensions/api-inspector">Official Website</a>
-</p>
+## Trace a dashboard value
 
----
+1. Open the page you want to inspect. Change a filter or refresh the dashboard to trigger a request.
+2. Open **API Inspector** and choose **JSON**. Match the URL and status to the action you just took. In the example above, look for `/v1/revenue`.
+3. Choose **Copy cURL** for a command with the method and URL. Supply any required headers or body yourself. **Replay request** opens a tool where you can edit the request.
+4. Use **Clear** before repeating the test. The popup keeps up to 150 entries per tab.
 
-## What is API Inspector?
-
-**API Inspector** watches the webpage you are using and lists the API calls and media resources it loads. Inspect Fetch, XHR, and WebSocket activity, review responses, replay requests with custom headers or a body, copy requests as cURL, and export captured traffic as a HAR file.
-
-It also connects with free Coders Hub tools so you can open API responses, test requests, and view detected media without manually copying data between tools.
-
-- No account or API key required.
-- Available for Chrome, Microsoft Edge, and Firefox.
-- The optional HTTP bridge connects API Inspector with supported Coders Hub website tools.
-
-**Official page:** [coders-hub.com/extensions/api-inspector](https://coders-hub.com/extensions/api-inspector)
+> Check the method and destination before replaying. A second request can change data. Review query strings in URLs, cURL commands and HAR files before sharing them.
 
 ## Features
 
@@ -91,9 +72,9 @@ Find media resources loaded by a webpage:
 
 Export the captured network activity as a `.har` file for later inspection, debugging, or analysis.
 
-## HTTP Bridge — Version 1.5
+## Optional HTTP Bridge
 
-Version **1.5** adds an optional HTTP bridge that connects the extension with supported Coders Hub website tools. It also adds binary-safe file downloads and website checks.
+The optional HTTP bridge connects the extension with supported Coders Hub tools for HTTP requests, binary downloads and website checks.
 
 The bridge is opt-in. Enable it from the API Inspector popup using **HTTP bridge for coders-hub.com**.
 
@@ -159,21 +140,7 @@ API Inspector works with these Coders Hub tools:
 6. Open a response in the relevant Coders Hub tool, replay a request, copy it as cURL, or export the capture as HAR.
 7. To use the optional website bridge, enable it in the popup and connect from the HTTP Request Builder.
 
-## Installation
-
-### Chrome
-
-[Install API Inspector from the Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh)
-
-### Microsoft Edge
-
-[Install API Inspector from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl)
-
-### Firefox
-
-[Install API Inspector from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/)
-
-### Install from Source
+## Install from Source
 
 The source code is available on [GitHub](https://github.com/jmimohsin/API-Inspector-JSON-Network-Requests-Media-Viewer).
 
@@ -190,25 +157,11 @@ For Firefox, use the compatible Firefox source/manifest with `about:debugging` t
 
 The extension does not require a build step or bundler for local development.
 
-## Browser Support
-
-| Browser | Availability |
-| --- | --- |
-| Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/api-inspector-%E2%80%94-json-netw/fglejhbaleepdejpcijheilfemimfieh) |
-| Microsoft Edge | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/api-inspector-%E2%80%94-json-net/omjoflbjpielnimahlhiogeeibecfgkl) |
-| Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/api-inspector-network-viewer/) |
-| Brave | Load from source |
-| Arc | Load from source |
-| Opera | Load from source |
-
-For the latest downloads, source packages, and update instructions, visit the [official API Inspector page](https://coders-hub.com/extensions/api-inspector).
-
 ## Privacy
 
 Captured network requests stay in the extension's memory for the current tab:
 
-- Captured requests are cleared when the page reloads or the tab closes.
-- Request headers, cookies, and tokens are not stored by the extension's capture feature.
+- Closing a tab clears its request list. Captured URLs may include tokens in the query string.
 - Captured request data is not sent to a server.
 - The HTTP bridge is optional and only works when you enable it.
 - When the bridge is enabled, custom headers and text bodies are sent directly to the endpoint you choose, not through a Coders Hub site relay.
@@ -230,11 +183,10 @@ api-inspector/
 ├── assets/
 ├── popup.html
 ├── popup.js
-├── popup.css
 ├── background.js
+├── bridge-content.js
+├── bridge-policy.js
 ├── manifest.json
-├── firefox/
-│   └── manifest.json
 └── README.md
 ```
 
@@ -259,3 +211,11 @@ For questions or bug reports, contact **info@coders-hub.com**.
 <p align="center">
   Built with ❤️ by <a href="https://coders-hub.com">Coders Hub</a>
 </p>
+
+## Store artwork
+
+[Popup screenshot · 1280 × 800](assets/chrome-store/screenshot-1280x800.png) · [Promotional tile · 440 × 280](assets/chrome-store/promo-440x280.png)
+
+The screenshot shows the extension popup rendered with sample data on an illustrative page.
+
+[Report an issue](https://github.com/jmimohsin/API-Inspector-JSON-Network-Requests-Media-Viewer/issues) · [Support Coders Hub](https://coders-hub.com/support)
